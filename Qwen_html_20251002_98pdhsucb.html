@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RaiderKing - Torneo Free Fire</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Orbitron', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e0b3a, #0f0c29);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .header {
+      text-align: center;
+      margin: 30px 0 20px;
+    }
+
+    .header h1 {
+      font-size: 3.5rem;
+      letter-spacing: 3px;
+      color: #00ffff;
+      text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      color: #ff55aa;
+      text-shadow: 0 0 5px #ff55aa;
+      letter-spacing: 1px;
+    }
+
+    .socials {
+      display: flex;
+      gap: 20px;
+      margin: 25px 0;
+    }
+
+    .social-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      color: white;
+    }
+
+    .social-icon:hover {
+      border-color: #00ffff;
+      box-shadow: 0 0 15px #00ffff;
+      transform: scale(1.1);
+    }
+
+    .social-icon i {
+      font-size: 1.8rem;
+    }
+
+    .tournament-card {
+      background: #0d0a1a;
+      border: 2px solid #00ffff;
+      border-radius: 15px;
+      padding: 30px;
+      width: 90%;
+      max-width: 800px;
+      text-align: center;
+      margin-top: 20px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+    }
+
+    .tournament-title {
+      font-size: 2.2rem;
+      color: #ff55aa;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .tournament-title i {
+      color: #ffaa00;
+      font-size: 1.5rem;
+    }
+
+    .tournament-subtitle {
+      font-size: 0.9rem;
+      color: #aaaaaa;
+      margin-bottom: 20px;
+    }
+
+    .slots {
+      font-size: 1.3rem;
+      color: #ffffff;
+      margin: 15px 0;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #1a1a2e;
+      border-radius: 10px;
+      margin: 20px auto;
+      overflow: hidden;
+      border: 1px solid #00ffff;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, #00ffcc, #00ffff);
+      width: 73%; /* 35/48 = ~73% */
+      border-radius: 10px;
+    }
+
+    .btn-reserve {
+      background: linear-gradient(to right, #00ffcc, #00ffff);
+      color: #0d0a1a;
+      font-weight: bold;
+      padding: 12px 28px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+    }
+
+    .btn-reserve:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+    }
+
+    /* Sección ESCUDRAS */
+    .squads-section {
+      background: #0d0a1a;
+      border: 2px solid #ff55aa;
+      border-radius: 15px;
+      padding: 30px;
+      width: 90%;
+      max-width: 800px;
+      text-align: center;
+      margin: 40px 0;
+      box-shadow: 0 0 20px rgba(255, 85, 170, 0.2);
+    }
+
+    .squads-title {
+      font-size: 2.2rem;
+      color: #ff55aa;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px rgba(255, 85, 170, 0.5);
+    }
+
+    .coming-soon {
+      font-size: 1.4rem;
+      color: #00ffff;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+      letter-spacing: 2px;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #777;
+      text-align: center;
+    }
+
+    /* Modal de inscripción */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: #0d0a1a;
+      border: 2px solid #00ffff;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+      animation: fadeInUp 0.4s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal h3 {
+      font-size: 1.8rem;
+      color: #00ffff;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: #cccccc;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      background: #1a1a2e;
+      border: 1px solid #00ffff;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #00ffff;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    }
+
+    .payment-info {
+      background: #1a1a2e;
+      padding: 15px;
+      border-radius: 10px;
+      margin: 20px 0;
+      border-left: 3px solid #00ffff;
+      text-align: left;
+    }
+
+    .payment-info h4 {
+      color: #00ffff;
+      margin-bottom: 8px;
+    }
+
+    .whatsapp-link {
+      display: inline-flex;
+      align-items: center;
+      color: #25D366;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 8px;
+      font-size: 1.1rem;
+    }
+
+    .whatsapp-link:hover {
+      text-decoration: underline;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .modal-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .confirm-btn {
+      background: linear-gradient(to right, #00ffcc, #00ffff);
+      color: #0d0a1a;
+    }
+
+    .cancel-btn {
+      background: #1a1a2e;
+      color: #cccccc;
+      border: 1px solid #333;
+    }
+
+    .modal-btn:hover {
+      opacity: 0.9;
+    }
+
+    @media (max-width: 768px) {
+      .header h1 { font-size: 2.5rem; }
+      .tournament-title, .squads-title { font-size: 1.8rem; }
+      .coming-soon { font-size: 1.2rem; }
+      .modal-content { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>RAIDERKING</h1>
+    <p>¡DOMINA EL CAMPO DE BATALLA!</p>
+  </div>
+
+  <div class="socials">
+    <div class="social-icon" onclick="window.open('https://tiktok.com/@raiderking','_blank')">
+      <i class="fab fa-tiktok"></i>
+    </div>
+    <div class="social-icon" onclick="window.open('https://facebook.com/raiderking','_blank')">
+      <i class="fab fa-facebook-f"></i>
+    </div>
+    <div class="social-icon" onclick="window.open('https://instagram.com/raiderking','_blank')">
+      <i class="fab fa-instagram"></i>
+    </div>
+  </div>
+
+  <!-- Torneo FF -->
+  <div class="tournament-card">
+    <div class="tournament-title">
+      <i class="fas fa-fire"></i>
+      TORNEO FF
+      <i class="fas fa-fire"></i>
+    </div>
+    <p class="tournament-subtitle">¡Únete al torneo más épico de Free Fire!</p>
+    <div class="slots">Cupos disponibles: <span id="availableSlots">35</span> / 48</div>
+
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+
+    <button class="btn-reserve" onclick="openForm()">Reservar mi lugar</button>
+  </div>
+
+  <!-- Sección ESCUDRAS -->
+  <div class="squads-section">
+    <h2 class="squads-title">ESCUDRAS</h2>
+    <div class="coming-soon">Próximamente</div>
+  </div>
+
+  <!-- Modal de inscripción -->
+  <div class="modal" id="registerModal">
+    <div class="modal-content">
+      <h3>📝 Inscripción al Torneo</h3>
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" required placeholder="Ej: Juan Pérez">
+        </div>
+        <div class="form-group">
+          <label for="idJugador">ID de jugador (Free Fire)</label>
+          <input type="text" id="idJugador" required placeholder="Ej: 123456789">
+        </div>
+        <div class="form-group">
+          <label for="telefono">Número de teléfono (WhatsApp)</label>
+          <input type="tel" id="telefono" required placeholder="+502 1234-5678">
+        </div>
+
+        <div class="payment-info">
+          <h4>💰 Pago de inscripción: Q25.00</h4>
+          <p><strong>Métodos de pago:</strong></p>
+          <ul style="padding-left: 20px; margin: 10px 0; color: #cccccc;">
+            <li>BAC Credomatic (transferencia)</li>
+            <li>Tigo Money / Banrural Wallet</li>
+          </ul>
+          <p>Envía el comprobante de pago al siguiente WhatsApp:</p>
+          <a href="https://wa.me/50251407322" target="_blank" class="whatsapp-link">
+            <i class="fab fa-whatsapp" style="color: #25D366; margin-right: 8px;"></i>
+            +502 5140 7322
+          </a>
+        </div>
+
+        <div class="modal-buttons">
+          <button type="button" class="modal-btn cancel-btn" onclick="closeForm()">Cancelar</button>
+          <button type="submit" class="modal-btn confirm-btn">Confirmar inscripción</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 RaiderKing - Todos los derechos reservados.
+  </footer>
+
+  <script>
+    let slots = 35;
+
+    function openForm() {
+      if (slots <= 0) {
+        alert('⚠️ El torneo está lleno. No hay cupos disponibles.');
+        return;
+      }
+      document.getElementById('registerModal').style.display = 'flex';
+    }
+
+    function closeForm() {
+      document.getElementById('registerModal').style.display = 'none';
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const nombre = document.getElementById('nombre').value.trim();
+      const idJugador = document.getElementById('idJugador').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+
+      if (!nombre || !idJugador || !telefono) {
+        alert('Por favor, completa todos los campos.');
+        return;
+      }
+
+      slots--;
+      document.getElementById('availableSlots').textContent = slots;
+      const progressBar = document.querySelector('.progress-fill');
+      const percentage = Math.max(0, Math.round((slots / 48) * 100));
+      progressBar.style.width = percentage + '%';
+
+      closeForm();
+      alert(`✅ ¡Inscripción registrada, ${nombre}!\n\nRecuerda pagar Q25.00 y enviar el comprobante al WhatsApp: +502 5140 7322 para confirmar tu cupo.`);
+    });
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('registerModal');
+      if (event.target === modal) {
+        closeForm();
+      }
+    }
+  </script>
+
+</body>
+</html>
